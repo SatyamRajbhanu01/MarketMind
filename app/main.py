@@ -1,5 +1,9 @@
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.core.dependencies import get_db
 
 app = FastAPI(
     title="MarketMind API",
@@ -25,4 +29,14 @@ def health_check():
     return {
         "status": "healthy",
         "service": "marketmind-api",
+    }
+
+
+@app.get("/health/database")
+def database_health(db: Session = Depends(get_db)):
+    db.execute(text("SELECT 1"))
+
+    return {
+        "status": "healthy",
+        "database": "connected",
     }
